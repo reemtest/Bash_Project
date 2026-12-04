@@ -57,6 +57,42 @@ function list_databases(){
         fi
 }
 
+function show_table_menu(){
+        echo "===================================================="
+        echo "Table Menu"
+        echo "===================================================="
+        echo "1)Create Table"
+        echo "2)List Tables"
+        echo "3)Drop Table"
+        echo "4)Insert into Table"
+        echo "5)Select from Table"
+        echo "6)Delete from Table"
+        echo "7)Update Table"
+        echo "8)Back to Main Menu"
+        echo "----------------------------------------------------"
+
+}
+
+function table_menu(){       
+	while true
+		do
+        	  show_table_menu
+        	  read -p "Choose number from 1 to 8 " tans
+        	  case $tans in
+	                1)echo "Not implemented";;
+	                2)echo "Not implemented";;
+	                3)echo "Not implemented";;
+	                4)echo "Not implemented";;
+                        5)echo "Not implemented";;
+                        6)echo "Not implemented";;
+                        7)echo "Not implemented";;
+	                8) break;;
+	                *)echo "Invalid! Enter number from 1 to 8";;
+
+                   esac
+                  done
+
+}
 
 function connect_databases(){
      read -p "Enter the name of Database " nm 
@@ -68,16 +104,15 @@ function connect_databases(){
            echo "Database $nm doesn't exist" 
 
       else
-           CURRENT_DB="$DB_ROOT/$nm"
-           echo "$CURRENT_DB" 
+           CURRENT_DB="$DB_ROOT/$nm" 
            echo "Connected to $nm"
+           table_menu
       fi
 }
 
 while true
 do
         show_menu
-
 	read -p "Choose number from 1 to 5 " ans
 	case $ans in
 		1) create_database;;
