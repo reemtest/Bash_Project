@@ -1,5 +1,7 @@
 #! /usr/bin/bash
-
+SCRIPT_DIR=$( cd "$(dirname "$0")" && pwd )
+DB_ROOT="$SCRIPT_DIR/Databases"
+mkdir -p "$DB_ROOT"
 
 
 function show_menu(){
@@ -14,14 +16,55 @@ function show_menu(){
         echo "----------------------------------------------------"
 }
 
+
+function create_database(){
+
+	read -p "Enter the name of the Database " name
+        if [ -z "$name" ]
+        then
+           echo "Empty Name,Please enter an appropriate name"
+
+        elif [[ ! "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]
+        then echo "The "$name" should starts with letters or underscore and contains letters or numbers"     
+
+        elif [ -d "$DB_ROOT/$name" ]
+	then
+           echo "Database $name already exists" 
+        else
+           if mkdir "$DB_ROOT/$name";
+           then
+	     echo "Database $name has been created successfully"
+           else
+             echo "Database cannot be created"
+           fi
+	fi
+}
+
+
+function list_databases(){
+        counter=0
+	for item in "$DB_ROOT"/*/
+           do
+              if [ -d "$item" ] 
+                then
+                  echo "$(basename "$item")" 
+                  ((counter++))
+              fi
+           done
+        if [ "$counter" -eq 0 ]
+          then
+            echo "No databases found"
+        fi
+}
+
 while true
 do
         show_menu
 
 	read -p "Choose number from 1 to 5 " ans
 	case $ans in
-		1)echo "Not implemented";;
-		2)echo "Not implemented";;
+		1) create_database;;
+		2) list_databases;;
 		3)echo "Not implemented";;
 		4)echo "Not implemented";;
 		5) break;;
