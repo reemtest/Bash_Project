@@ -67,7 +67,9 @@ function connect_databases(){
         then
            echo "Database $nm doesn't exist" 
 
-      else 
+      else
+           CURRENT_DB="$DB_ROOT/$nm"
+           echo "$CURRENT_DB" 
            echo "Connected to $nm"
       fi
 }
