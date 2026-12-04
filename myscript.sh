@@ -110,6 +110,33 @@ function connect_databases(){
       fi
 }
 
+
+
+function drop_database(){
+	read -p "Enter the name of Database " n
+	if [ -z "$n" ]
+	  then
+            echo "Empty Name,Please enter an appropriate name"
+
+        elif ! [ -d "$DB_ROOT/$n" ]
+        then
+           echo "Database $n doesn't exist"
+        else
+           read -p "Are you sure?(Y/N) " conf
+           if [[ $conf == [Yy] ]]
+            then 
+              if rm -r "$DB_ROOT/$n"
+                then
+                echo "Database $n dropped successfully"
+              else 
+                echo "Database cannot be dropped"
+              fi
+           else 
+            echo "Cancelled"
+           fi
+       fi
+}
+
 while true
 do
         show_menu
@@ -118,7 +145,7 @@ do
 		1) create_database;;
 		2) list_databases;;
 		3) connect_databases;;
-		4)echo "Not implemented";;
+		4) drop_database;;
 		5) break;;
 		*)echo "Invalid! Enter number from 1 to 5";;
 
