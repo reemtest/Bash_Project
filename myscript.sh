@@ -57,6 +57,21 @@ function list_databases(){
         fi
 }
 
+
+function connect_databases(){
+     read -p "Enter the name of Database " nm 
+     if [ -z "$nm" ]
+        then
+           echo "Empty Name,Please enter an appropriate name"
+      elif ! [ -d "$DB_ROOT/$nm" ]
+        then
+           echo "Database $nm doesn't exist" 
+
+      else 
+           echo "Connected to $nm"
+      fi
+}
+
 while true
 do
         show_menu
@@ -65,7 +80,7 @@ do
 	case $ans in
 		1) create_database;;
 		2) list_databases;;
-		3)echo "Not implemented";;
+		3) connect_databases;;
 		4)echo "Not implemented";;
 		5) break;;
 		*)echo "Invalid! Enter number from 1 to 5";;
