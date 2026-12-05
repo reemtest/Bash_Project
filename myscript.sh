@@ -25,7 +25,7 @@ function create_database(){
            echo "Empty Name,Please enter an appropriate name"
 
         elif [[ ! "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]
-        then echo "The "$name" should starts with letters or underscore and contains letters or numbers"     
+        then echo "The $name should starts with letters or underscore and contains letters or numbers"     
 
         elif [ -d "$DB_ROOT/$name" ]
 	then
@@ -57,6 +57,32 @@ function list_databases(){
         fi
 }
 
+
+function create_table(){
+        read -p "Enter the name of the table " tname
+        if [ -z "$tname" ]
+        then
+           echo "Empty Name,Please enter an appropriate name"
+        elif [[ ! "$tname" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]
+        then 
+	    echo "The $tname should starts with letters or underscore and contains letters or numbers"
+        
+         elif [ -f "$CURRENT_DB/${tname}_metadata" ]
+         then
+           echo "Table $tname already exists" 
+         else
+           read -p "What is the number of columns in the table? " col
+           if [[ ! "$col" =~ ^[1-9][0-9]*$ ]] 
+           then
+             echo "Number of columns should be a positive whole number"
+           else
+             echo "Columns: $col"
+           fi
+
+        fi  
+}
+
+
 function show_table_menu(){
         echo "===================================================="
         echo "Table Menu"
@@ -79,7 +105,7 @@ function table_menu(){
         	  show_table_menu
         	  read -p "Choose number from 1 to 8 " tans
         	  case $tans in
-	                1)echo "Not implemented";;
+	                1)create_table;;
 	                2)echo "Not implemented";;
 	                3)echo "Not implemented";;
 	                4)echo "Not implemented";;
@@ -136,6 +162,7 @@ function drop_database(){
            fi
        fi
 }
+
 
 while true
 do
