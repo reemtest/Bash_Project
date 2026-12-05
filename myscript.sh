@@ -76,9 +76,36 @@ function create_table(){
            then
              echo "Number of columns should be a positive whole number"
            else
-             echo "Columns: $col"
+             names=()
+             for ((i=1; i<=col; i++))
+             do
+               while true
+               do
+               	   read -p "Enter the name of the col $i " cname
+                   if [[ ! "$cname" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]
+                     then
+                        echo "The $cname should start with letters or underscore and contain letters or numbers"
+                    else
+                        dup=0
+                        for n in "${names[@]}"
+                         do
+                          if [ "$cname" == "$n" ]
+                            then
+                              dup=1             
+                          fi
+                         done
+                         if [ "$dup" -eq 1 ]
+                           then
+                               echo "Column name already used"
+                         else
+                          names+=("$cname")
+                          echo "Column $i name $cname"
+                          break
+                         fi
+                    fi
+               done
+             done  
            fi
-
         fi  
 }
 
