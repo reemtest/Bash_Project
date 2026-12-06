@@ -163,8 +163,6 @@ function list_tables(){
           then
             echo "No tables found"
         fi
-
-
 }
 
 
@@ -194,7 +192,28 @@ function drop_table(){
        fi
 }
 
+function insert_into_table(){
+        local t cname ctype ckey metafile
+	read -p "Enter the name of the table you want to insert in " t
+        if [ -z "$t" ]
+          then 
+             echo "Empty Name,Please enter an appropriate name"
+        elif ! [ -f "$CURRENT_DB/${t}_metadata" ]
+         then
+             echo "This table $t doesn't exist"
+        else
 
+         metafile="$CURRENT_DB/${t}_metadata"
+         mapfile -t meta < "$metafile"
+         for line in "${meta[@]}"
+          do
+           IFS=';' read -r cname ctype ckey <<< "$line"
+           echo "$cname $ctype $ckey"
+          done   
+  
+        fi
+ 
+} 
 
 function show_table_menu(){
         echo "===================================================="
@@ -221,7 +240,7 @@ function table_menu(){
 	                1)create_table;;
 	                2)list_tables;;
 	                3)drop_table;;
-	                4)echo "Not implemented";;
+	                4)insert_into_table;;
                         5)echo "Not implemented";;
                         6)echo "Not implemented";;
                         7)echo "Not implemented";;
