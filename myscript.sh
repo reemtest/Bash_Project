@@ -131,8 +131,8 @@ function create_table(){
              fi
              lines+=("$cname;$ctype;$key")
            done
-         fi
-       fi
+        
+       
            if [[ $haspk -eq 0 ]]
              then
              echo "A table must have a primary key" 
@@ -144,7 +144,27 @@ function create_table(){
              echo "Table cannot be created"
             fi 
            fi
-          
+       fi
+     fi   
+}
+
+function list_tables(){
+        counter=0
+        for item in "$CURRENT_DB"/*_metadata
+           do
+              if [ -f "$item" ] 
+                then
+                  fname="$(basename "$item")"
+                  echo "${fname%_metadata}"
+                  ((counter++))
+              fi
+           done
+        if [ "$counter" -eq 0 ]
+          then
+            echo "No tables found"
+        fi
+
+
 }
 
 
@@ -171,7 +191,7 @@ function table_menu(){
         	  read -p "Choose number from 1 to 8 " tans
         	  case $tans in
 	                1)create_table;;
-	                2)echo "Not implemented";;
+	                2)list_tables;;
 	                3)echo "Not implemented";;
 	                4)echo "Not implemented";;
                         5)echo "Not implemented";;
