@@ -77,8 +77,13 @@ function create_table(){
              echo "Number of columns should be a positive whole number"
            else
              names=()
+             lines=()
+             haspk=0
+           
+            
              for ((i=1; i<=col; i++))
              do
+               key=no
                while true
                do
                	   read -p "Enter the name of the col $i " cname
@@ -114,10 +119,32 @@ function create_table(){
                          echo "The columns datatypes should be int or string"
                        fi
                       done
-
-             done  
+            
+             if [[ $haspk -eq 0 ]]
+               then
+                 read -p "Is column $i the primary key? (y/n) " ispk
+                 if [[ "$ispk" == [Yy] ]]
+                  then
+                   key=pk
+                   haspk=1
+                 fi
+             fi
+             lines+=("$cname;$ctype;$key")
+           done
+         fi
+       fi
+           if [[ $haspk -eq 0 ]]
+             then
+             echo "A table must have a primary key" 
+           else
+            if touch "$CURRENT_DB/${tname}_data" && printf '%s\n' "${lines[@]}" > "$CURRENT_DB/${tname}_metadata"
+            then
+             echo "Table $tname created successfully"
+            else
+             echo "Table cannot be created"
+            fi 
            fi
-        fi  
+          
 }
 
 
