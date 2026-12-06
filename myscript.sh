@@ -91,7 +91,7 @@ function create_table(){
                          do
                           if [ "$cname" == "$n" ]
                             then
-                              dup=1             
+                              dup=1
                           fi
                          done
                          if [ "$dup" -eq 1 ]
@@ -104,6 +104,17 @@ function create_table(){
                          fi
                     fi
                done
+               while true
+                      do
+                       read -p "Enter the datatype of column $i (int/string) " ctype
+                       if [[ "$ctype" == "int" || "$ctype" == "string" ]]
+                         then
+                         break
+                       else
+                         echo "The columns datatypes should be int or string"
+                       fi
+                      done
+
              done  
            fi
         fi  
