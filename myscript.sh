@@ -168,6 +168,34 @@ function list_tables(){
 }
 
 
+function drop_table(){
+        local t
+        read -p "Enter the name of table " t
+        if [ -z "$t" ]
+          then
+            echo "Empty Name,Please enter an appropriate name"
+
+        elif ! [ -f "$CURRENT_DB/${t}_metadata" ]
+        then
+           echo "Table $t doesn't exist"
+        else
+           read -p "Are you sure?(Y/N) " conf
+           if [[ $conf == [Yy] ]]
+            then 
+              if rm "$CURRENT_DB/${t}_metadata" "$CURRENT_DB/${t}_data"
+                then
+                echo "Table $t dropped successfully"
+              else 
+                echo "Table cannot be dropped"
+              fi
+           else 
+            echo "Cancelled"
+           fi
+       fi
+}
+
+
+
 function show_table_menu(){
         echo "===================================================="
         echo "Table Menu"
@@ -192,7 +220,7 @@ function table_menu(){
         	  case $tans in
 	                1)create_table;;
 	                2)list_tables;;
-	                3)echo "Not implemented";;
+	                3)drop_table;;
 	                4)echo "Not implemented";;
                         5)echo "Not implemented";;
                         6)echo "Not implemented";;
