@@ -193,7 +193,12 @@ function drop_table(){
 }
 
 function insert_into_table(){
-        local t cname ctype ckey metafile
+
+        local t cname ctype ckey metafile pkpos val
+        local -a values meta 
+        values=() 
+        pos=0
+
 	read -p "Enter the name of the table you want to insert in " t
         if [ -z "$t" ]
           then 
@@ -206,10 +211,17 @@ function insert_into_table(){
          metafile="$CURRENT_DB/${t}_metadata"
          mapfile -t meta < "$metafile"
          for line in "${meta[@]}"
-          do
+          do 
+           ((pos++))
            IFS=';' read -r cname ctype ckey <<< "$line"
-           echo "$cname $ctype $ckey"
-          done   
+           read -p "Enter $cname ($ctype): " val 
+           values+=("$val")
+           if [ "$ckey" == "pk" ]
+            then
+             pkpos="$pos"
+           fi
+          done
+          (IFS=';';echo "${values[*]}")   
   
         fi
  
