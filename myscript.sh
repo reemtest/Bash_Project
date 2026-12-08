@@ -326,6 +326,29 @@ fi
 
 } 
 
+
+function delete_from_table(){
+       
+       local name pkpos kval
+ 
+       read -p "Enter the name of the table " name
+
+        if [ -z "$name" ]
+         then
+           echo "Empty Name,Please enter an appropriate name"
+
+        elif ! [ -f "$CURRENT_DB/${name}_metadata" ]
+         then
+           echo "This table $name doesn't exist"
+        
+         else
+            pkpos=$(awk -F';' '$3=="pk" {print NR}' "$CURRENT_DB/${name}_metadata")
+            read -p "Enter the key value to delete " kval
+            echo "The primary key pos is $pkpos"   
+      
+         fi         
+}
+
 function show_table_menu(){
         echo "===================================================="
         echo "Table Menu"
@@ -353,7 +376,7 @@ function table_menu(){
 	                3)drop_table;;
 	                4)insert_into_table;;
                         5)select_from_table;;
-                        6)echo "Not implemented";;
+                        6)delete_from_table;;
                         7)echo "Not implemented";;
 	                8) break;;
 	                *)echo "Invalid! Enter number from 1 to 8";;
