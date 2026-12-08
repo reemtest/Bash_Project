@@ -283,8 +283,12 @@ function select_from_table(){
            echo "This table $name doesn't exist"
         
         else
+           header=$(cut -d';' -f1 "$CURRENT_DB/${name}_metadata" | paste -sd';') 
+           echo "$header" 
+        
            if [ -s "$CURRENT_DB/${name}_data" ]
-           then 
+           then
+             
             cat "$CURRENT_DB/${name}_data"
            else
             echo "No rows found"
