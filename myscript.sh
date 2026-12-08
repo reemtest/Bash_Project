@@ -271,7 +271,7 @@ function insert_into_table(){
 }
 
 function select_from_table(){
-	local name
+	local name header
 	read -p "Enter the name of the table " name
 
 	if [ -z "$name" ]
@@ -284,27 +284,16 @@ function select_from_table(){
         
         else
            header=$(cut -d';' -f1 "$CURRENT_DB/${name}_metadata" | paste -sd';') 
-           echo "$header" 
         
            if [ -s "$CURRENT_DB/${name}_data" ]
            then
              
-            cat "$CURRENT_DB/${name}_data"
+            { echo "$header"; cat "$CURRENT_DB/${name}_data"; } | column -t -s';'
            else
+            echo "$header"
             echo "No rows found"
            fi 
         fi         
-
-
-
-
-
-
-
-
-
-
-
 
 
 } 
