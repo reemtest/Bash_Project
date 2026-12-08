@@ -194,7 +194,7 @@ function drop_table(){
 
 function insert_into_table(){
 
-        local t cname ctype ckey metafile pkpos val
+        local t cname ctype ckey metafile pkpos val ok
         local -a values meta 
         values=() 
         pos=0
@@ -218,11 +218,13 @@ function insert_into_table(){
            while true
             do
             read -p "Enter $cname ($ctype): " val
+            ok=0
             if [ "$ctype" == int ]
              then 
 		if [[ "$val" =~ ^[0-9]+$ ]]
-                then 
-                       break
+                then
+                       ok=1 
+                       
                 else
                     echo "Invalid value for $cname: it should be only digits" 
                 fi
@@ -233,19 +235,36 @@ function insert_into_table(){
                 then 
                     echo "Invalid value for $cname: it cannot be empty, contain ;, or start with a digit"
                 else
-                    break
+                    ok=1
+                    
                 fi
-            
 	     fi
-              
-             done   
+            
+             if [ "$ok" -eq 1 ]
+               then 
+                 if [ "$ckey" == "pk" ] && cut -d';' -f "$pos" "$CURRENT_DB/${t}_data" | grep -qx -- "$val"
+                 then
+                    echo "key already exists"
+
+                 else
+                    break
+                 fi
+              fi
+
+              done   
 	     values+=("$val")
              if [ "$ckey" == "pk" ]
               then
                pkpos="$pos"
               fi
              done
-             (IFS=';';echo "${values[*]}")   
+               line=$(IFS=';';echo "${values[*]}")
+               if echo "$line" >> "$CURRENT_DB/${t}_data"
+               then
+                 echo "Row inserted successfully"
+               else
+                 echo "Cannot insert the row"
+               fi   
   
         fi
  
