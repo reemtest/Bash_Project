@@ -271,7 +271,7 @@ function insert_into_table(){
 }
 
 function select_from_table(){
-	local name header
+	local name header chos col num
 	read -p "Enter the name of the table " name
 
 	if [ -z "$name" ]
@@ -283,8 +283,19 @@ function select_from_table(){
            echo "This table $name doesn't exist"
         
         else
+           echo "===================================================="
+           echo "1) Show all rows"
+           echo "2) Show rows matching a condition"
+           echo "===================================================="
+           read -p "Choose number from 1 or 2: " chos
            header=$(cut -d';' -f1 "$CURRENT_DB/${name}_metadata" | paste -sd';') 
+  
+          if [[ ! "$chos" =~ ^[0-9]+$ ]]
+          then
+           echo "Error: please enter 1 or 2"
         
+          elif [ "$chos" -eq 1 ]
+           then                   
            if [ -s "$CURRENT_DB/${name}_data" ]
            then
              
@@ -293,8 +304,25 @@ function select_from_table(){
             echo "$header"
             echo "No rows found"
            fi 
+         
+          
+          elif [ "$chos" -eq 2 ]
+           then
+             read -p "Enter the column name you want to select " col
+             read -p "Enter the value you want to select " val 
+             num=$(cut -d';' -f1 "$CURRENT_DB/${name}_metadata" | grep -nx -- "$col")
+             if [ -z "$num" ]
+              then
+               echo "Column doesn't exist"
+             else
+              { echo "$header"; awk -F';' -v pos="$num" -v val="$val" '$pos==val' "$CURRENT_DB/${name}_data"; } | column -t -s';'
+             fi             
+                         
+          else
+            echo "Error"
+     
         fi         
-
+fi
 
 } 
 
