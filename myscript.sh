@@ -214,14 +214,38 @@ function insert_into_table(){
           do 
            ((pos++))
            IFS=';' read -r cname ctype ckey <<< "$line"
-           read -p "Enter $cname ($ctype): " val 
-           values+=("$val")
-           if [ "$ckey" == "pk" ]
-            then
-             pkpos="$pos"
-           fi
-          done
-          (IFS=';';echo "${values[*]}")   
+          
+           while true
+            do
+            read -p "Enter $cname ($ctype): " val
+            if [ "$ctype" == int ]
+             then 
+		if [[ "$val" =~ ^[0-9]+$ ]]
+                then 
+                       break
+                else
+                    echo "Invalid value for $cname: it should be only digits" 
+                fi
+
+            elif [ "$ctype" == string ]
+             then 
+                if [[ -z "$val" || "$val" == *";"* || "$val" =~ ^[0-9] ]]
+                then 
+                    echo "Invalid value for $cname: it cannot be empty, contain ;, or start with a digit"
+                else
+                    break
+                fi
+            
+	     fi
+              
+             done   
+	     values+=("$val")
+             if [ "$ckey" == "pk" ]
+              then
+               pkpos="$pos"
+              fi
+             done
+             (IFS=';';echo "${values[*]}")   
   
         fi
  
