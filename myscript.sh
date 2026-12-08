@@ -268,6 +268,41 @@ function insert_into_table(){
   
         fi
  
+}
+
+function select_from_table(){
+	local name
+	read -p "Enter the name of the table " name
+
+	if [ -z "$name" ]
+         then
+           echo "Empty Name,Please enter an appropriate name"
+
+        elif ! [ -f "$CURRENT_DB/${name}_metadata" ]
+         then
+           echo "This table $name doesn't exist"
+        
+        else
+           if [ -s "$CURRENT_DB/${name}_data" ]
+           then 
+            cat "$CURRENT_DB/${name}_data"
+           else
+            echo "No rows found"
+           fi 
+        fi         
+
+
+
+
+
+
+
+
+
+
+
+
+
 } 
 
 function show_table_menu(){
@@ -296,7 +331,7 @@ function table_menu(){
 	                2)list_tables;;
 	                3)drop_table;;
 	                4)insert_into_table;;
-                        5)echo "Not implemented";;
+                        5)select_from_table;;
                         6)echo "Not implemented";;
                         7)echo "Not implemented";;
 	                8) break;;
