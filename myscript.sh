@@ -366,9 +366,28 @@ function delete_from_table(){
 
            fi
          fi
-             
-      
-                 
+                              
+}
+
+function update_table(){
+
+	local tname
+	read -p "Enter the name of the table " tname
+	
+	if [ -z tname ]
+	  then 
+	   echo "Empty Name, Enter an appropriate name"
+	elif ! [ -f "$CURRENT_DB/${tname}_metadata" ]
+         then
+           echo "This table $tname doesn't exist"
+        else
+            echo "step1"
+        fi
+	
+	 
+
+
+
 }
 
 function show_table_menu(){
@@ -399,8 +418,8 @@ function table_menu(){
 	                4)insert_into_table;;
                         5)select_from_table;;
                         6)delete_from_table;;
-                        7)echo "Not implemented";;
-	                8) break;;
+                        7)update_table;;
+	                8)break;;
 	                *)echo "Invalid! Enter number from 1 to 8";;
 
                    esac
