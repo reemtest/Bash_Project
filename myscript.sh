@@ -329,7 +329,7 @@ fi
 
 function delete_from_table(){
        
-       local name pkpos kval
+       local name pkpos kval row
  
        read -p "Enter the name of the table " name
 
@@ -342,11 +342,33 @@ function delete_from_table(){
            echo "This table $name doesn't exist"
         
          else
+            
             pkpos=$(awk -F';' '$3=="pk" {print NR}' "$CURRENT_DB/${name}_metadata")
-            read -p "Enter the key value to delete " kval
-            echo "The primary key pos is $pkpos"   
+            read -p "Enter the key value to delete " kval 
+            
+            if [ -z "$kval" ]
+             then
+              echo "Empty key value,Please enter an appropriate value"
+            else
+             row=$(cut -d';' -f"$pkpos" "$CURRENT_DB/${name}_data" | grep -nxF -- "$kval" | head -n1)
+             
+             if [ -z "$row" ] 
+              then
+               echo "No such row"
+
+             else
+              lineno=${row%%:*}
+              sed -i "${lineno}d" "$CURRENT_DB/${name}_data"
+              echo "Row deleted successfully"
+
+
+             fi
+
+           fi
+         fi
+             
       
-         fi         
+                 
 }
 
 function show_table_menu(){
