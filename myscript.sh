@@ -371,23 +371,47 @@ function delete_from_table(){
 
 function update_table(){
 
-	local tname
+	local tname pkpos col row kval cidx ctype
 	read -p "Enter the name of the table " tname
 	
-	if [ -z tname ]
+	if [ -z "$tname" ]
 	  then 
 	   echo "Empty Name, Enter an appropriate name"
+	   
 	elif ! [ -f "$CURRENT_DB/${tname}_metadata" ]
          then
            echo "This table $tname doesn't exist"
+           
         else
-            echo "step1"
+           pkpos=$(awk -F';' '$3=="pk" {print NR;exit}' "$CURRENT_DB/${tname}_metadata")
+           read -p "Enter the key value to update " kval 
+            
+           if [ -z "$kval" ]
+            then
+             echo "Empty key value,Please enter an appropriate value"
+             
+           else
+             row=$(cut -d';' -f"$pkpos" "$CURRENT_DB/${tname}_data" | grep -nxF -- "$kval" | head -n1)
+             
+             if [ -z "$row" ] 
+              then
+               echo "No such row"
+            
+            else
+             read -p "Enter the column name you want to update " col
+             cidx=$(cut -d';' -f1 "$CURRENT_DB/${tname}_metadata" | grep -nxF -- "$col" | cut -d':' -f1)
+             if [ -z "$cidx" ]
+              then
+               echo "Column doesn't exist"
+             else
+               ctype=$(sed -n "${cidx}p" "$CURRENT_DB/${tname}_metadata" | cut -d';' -f2)
+               echo "cidx=$cidx , ctype=$ctype"
+             
+             fi
+             fi
+            fi  
         fi
 	
-	 
-
-
-
 }
 
 function show_table_menu(){
