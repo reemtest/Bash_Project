@@ -371,7 +371,7 @@ function delete_from_table(){
 
 function update_table(){
 
-	local tname pkpos col row kval cidx ctype
+	local tname pkpos col row kval cidx ctype newval ok
 	read -p "Enter the name of the table " tname
 	
 	if [ -z "$tname" ]
@@ -405,7 +405,29 @@ function update_table(){
                echo "Column doesn't exist"
              else
                ctype=$(sed -n "${cidx}p" "$CURRENT_DB/${tname}_metadata" | cut -d';' -f2)
-               echo "cidx=$cidx , ctype=$ctype"
+               read -p "Enter the new value you want to update the table with " newval
+               ok=0
+               if [ "$ctype" == int ]
+               then 
+		if [[ "$newval" =~ ^[0-9]+$ ]]
+                then
+                       ok=1 
+                       
+                else
+                    echo "Invalid value for $col: it should be only digits" 
+                fi
+
+            elif [ "$ctype" == string ]
+             then 
+                if [[ -z "$newval" || "$newval" == *";"* || "$newval" =~ ^[0-9] ]]
+                then 
+                    echo "Invalid value for $col: it cannot be empty, contain ;, or start with a digit"
+                else
+                    ok=1
+                    
+                fi
+	     fi
+	     echo "ok=$ok"
              
              fi
              fi
