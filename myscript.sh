@@ -329,7 +329,7 @@ fi
 
 function delete_from_table(){
        
-       local name pkpos kval row
+       local name pkpos kval row lineno conf
  
        read -p "Enter the name of the table " name
 
@@ -358,20 +358,26 @@ function delete_from_table(){
 
              else
               lineno=${row%%:*}
-              sed -i "${lineno}d" "$CURRENT_DB/${name}_data"
-              echo "Row deleted successfully"
-
-
-             fi
-
+              read -p "Are you sure?(Y/N) " conf
+              if [[ $conf == [Yy] ]]
+              then 
+                if sed -i "${lineno}d" "$CURRENT_DB/${name}_data" 
+                then
+                  echo "rows deleted successfully" 
+                else 
+                  echo "rows couldn't be deleted"
+                fi
+               else echo "cancelled"
+              fi
+            fi
+            fi
            fi
-         fi
                               
 }
 
 function update_table(){
 
-	local tname pkpos col row kval cidx ctype newval ok
+	local tname pkpos col row kval cidx ctype newval ok tmp
 	read -p "Enter the name of the table " tname
 	
 	if [ -z "$tname" ]
@@ -427,9 +433,29 @@ function update_table(){
                     
                 fi
 	     fi
-	     echo "ok=$ok"
-             
-             fi
+	     if [ "$ok" -eq 1 ] && [ "$cidx" -eq "$pkpos" ] 
+	        then 
+	        if cut -d';' -f"$pkpos" "$CURRENT_DB/${tname}_data" | grep -qxF -- "$newval"
+	        then
+	         echo "key already exists"
+	         ok=0
+	        fi
+	      fi
+	      
+	     if [ "$ok" -eq 1 ]
+	      then
+	       tmp=$(mktemp)
+	       if awk -F';' -v OFS=';' -v pos="$pkpos" -v key="$kval" -v idx="$cidx" -v new="$newval" '$pos==key {$idx=new} {print}' "$CURRENT_DB/${tname}_data" > "$tmp" && mv "$tmp" "$CURRENT_DB/${tname}_data"
+	        then 
+	         echo "Row updated successfully"
+	         
+	        else
+	         echo "Update failed"
+	         rm -f "$tmp"
+	       fi
+	     fi
+	     
+         fi    
              fi
             fi  
         fi
