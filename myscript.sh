@@ -16,7 +16,6 @@ function show_menu(){
         echo "----------------------------------------------------"
 }
 
-
 function create_database(){
         local name
 	read -p "Enter the name of the Database " name
@@ -40,7 +39,6 @@ function create_database(){
 	fi
 }
 
-
 function list_databases(){
         local counter item
         counter=0
@@ -57,7 +55,6 @@ function list_databases(){
             echo "No databases found"
         fi
 }
-
 
 function create_table(){
 
@@ -170,7 +167,6 @@ function list_tables(){
             echo "No tables found"
         fi
 }
-
 
 function drop_table(){
 
@@ -334,7 +330,6 @@ fi
 
 } 
 
-
 function delete_from_table(){
        
        local name pkpos kval row lineno conf
@@ -487,8 +482,34 @@ function show_table_menu(){
 
 }
 
+function sql_select(){
 
-
+	local q table regex header
+	q=$1
+	shopt -s nocasematch
+	regex='^select[[:space:]]+\*[[:space:]]+from[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)$'
+	if [[ ! $q =~ $regex ]]
+	then
+	 echo "Syntax error"
+	 shopt -u nocasematch
+	 return
+	fi
+	table=${BASH_REMATCH[1]}
+	if [ ! -f "$CURRENT_DB/${table}_metadata" ]
+	 then echo "Table doesn't exist"
+	 shopt -u nocasematch
+	 return
+	fi
+	header=$(cut -d';' -f1 "$CURRENT_DB/${table}_metadata" | paste -sd';')
+	if [ -s "$CURRENT_DB/${table}_data" ]
+	 then { echo "$header"; cat "$CURRENT_DB/${table}_data"; } |column -t -s';'
+	else
+	 echo "$header"
+	 echo "No rows found"
+	fi
+	shopt -u nocasematch
+	
+}
 
 function sql_mode(){
 	local query cmd
@@ -507,7 +528,7 @@ function sql_mode(){
            cmd=${query%% *}
            cmd=${cmd,,}
            case "$cmd" in
-            select)echo "SELECT detected";;
+            select)sql_select "$query";;
             insert)echo "INSERT detected";;
             delete) echo "DELETE detected";;
             *)echo "Syntax error";;
