@@ -482,7 +482,32 @@ function show_table_menu(){
         echo "6)Delete from Table"
         echo "7)Update Table"
         echo "8)Back to Main Menu"
+        echo "9)SQL Mode"
         echo "----------------------------------------------------"
+
+}
+
+
+
+
+function sql_mode(){
+	local query
+	echo "SQL mode. Type exit to go back"
+	while true
+	do
+	  read -rp "sql>" query
+	  query=${query%;}
+	  if [ -z "$query" ]
+	    then
+             continue
+          elif [[ "$query" == [Ee][Xx][Ii][Tt]  ]]
+           then
+             break
+          else
+           echo "You typed: $query"
+           
+          fi
+         done
 
 }
 
@@ -501,6 +526,7 @@ function table_menu(){
                         6)delete_from_table;;
                         7)update_table;;
 	                8)break;;
+	                9)sql_mode;;
 	                *)echo "Invalid! Enter number from 1 to 8";;
 
                    esac
