@@ -18,7 +18,7 @@ function show_menu(){
 
 
 function create_database(){
-
+        local name
 	read -p "Enter the name of the Database " name
         if [ -z "$name" ]
         then
@@ -42,6 +42,7 @@ function create_database(){
 
 
 function list_databases(){
+        local counter item
         counter=0
 	for item in "$DB_ROOT"/*/
            do
@@ -59,6 +60,9 @@ function list_databases(){
 
 
 function create_table(){
+
+        local tname col cname ctype ispk key dup n i haspk
+        local -a names lines
         read -p "Enter the name of the table " tname
         if [ -z "$tname" ]
         then
@@ -149,6 +153,8 @@ function create_table(){
 }
 
 function list_tables(){
+
+        local counter item fname
         counter=0
         for item in "$CURRENT_DB"/*_metadata
            do
@@ -167,7 +173,8 @@ function list_tables(){
 
 
 function drop_table(){
-        local t
+
+        local t conf
         read -p "Enter the name of table " t
         if [ -z "$t" ]
           then
@@ -194,7 +201,7 @@ function drop_table(){
 
 function insert_into_table(){
 
-        local t cname ctype ckey metafile pkpos val ok
+        local t cname ctype ckey metafile val ok pos line
         local -a values meta 
         values=() 
         pos=0
@@ -271,7 +278,8 @@ function insert_into_table(){
 }
 
 function select_from_table(){
-	local name header chos col num
+
+	local name header chos col num val
 	read -p "Enter the name of the table " name
 
 	if [ -z "$name" ]
@@ -479,6 +487,7 @@ function show_table_menu(){
 }
 
 function table_menu(){       
+        local tans
 	while true
 		do
         	  show_table_menu
@@ -500,6 +509,8 @@ function table_menu(){
 }
 
 function connect_databases(){
+
+     local nm
      read -p "Enter the name of Database " nm 
      if [ -z "$nm" ]
         then
@@ -518,6 +529,8 @@ function connect_databases(){
 
 
 function drop_database(){
+
+        local n conf
 	read -p "Enter the name of Database " n
 	if [ -z "$n" ]
 	  then
