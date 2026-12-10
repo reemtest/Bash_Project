@@ -201,7 +201,7 @@ function drop_table(){
 
 function insert_into_table(){
 
-        local t cname ctype ckey metafile val ok pos line
+        local t cname ctype ckey metafile val ok pos line pkpos
         local -a values meta 
         values=() 
         pos=0
@@ -249,7 +249,7 @@ function insert_into_table(){
             
              if [ "$ok" -eq 1 ]
                then 
-                 if [ "$ckey" == "pk" ] && cut -d';' -f "$pos" "$CURRENT_DB/${t}_data" | grep -qx -- "$val"
+                 if [ "$ckey" == "pk" ] && cut -d';' -f "$pos" "$CURRENT_DB/${t}_data" | grep -qxF-- "$val"
                  then
                     echo "key already exists"
 
@@ -318,7 +318,7 @@ function select_from_table(){
            then
              read -p "Enter the column name you want to select " col
              read -p "Enter the value you want to select " val 
-             num=$(cut -d';' -f1 "$CURRENT_DB/${name}_metadata" | grep -nx -- "$col")
+             num=$(cut -d';' -f1 "$CURRENT_DB/${name}_metadata" | grep -nxF -- "$col" | cut -d':' -f1)
              if [ -z "$num" ]
               then
                echo "Column doesn't exist"
@@ -351,7 +351,7 @@ function delete_from_table(){
         
          else
             
-            pkpos=$(awk -F';' '$3=="pk" {print NR}' "$CURRENT_DB/${name}_metadata")
+            pkpos=$(awk -F';' '$3=="pk" {print NR; exit}' "$CURRENT_DB/${name}_metadata")
             read -p "Enter the key value to delete " kval 
             
             if [ -z "$kval" ]
