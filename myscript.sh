@@ -481,8 +481,8 @@ function show_table_menu(){
         echo "5)Select from Table"
         echo "6)Delete from Table"
         echo "7)Update Table"
-        echo "8)Back to Main Menu"
-        echo "9)SQL Mode"
+        echo "8)SQL Mode"
+        echo "9)Back to Main Menu" 
         echo "----------------------------------------------------"
 
 }
@@ -491,11 +491,11 @@ function show_table_menu(){
 
 
 function sql_mode(){
-	local query
+	local query cmd
 	echo "SQL mode. Type exit to go back"
 	while true
 	do
-	  read -rp "sql>" query
+	  read -rp "sql> " query
 	  query=${query%;}
 	  if [ -z "$query" ]
 	    then
@@ -504,8 +504,14 @@ function sql_mode(){
            then
              break
           else
-           echo "You typed: $query"
-           
+           cmd=${query%% *}
+           cmd=${cmd,,}
+           case "$cmd" in
+            select)echo "SELECT detected";;
+            insert)echo "INSERT detected";;
+            delete) echo "DELETE detected";;
+            *)echo "Syntax error";;
+           esac  
           fi
          done
 
@@ -516,7 +522,7 @@ function table_menu(){
 	while true
 		do
         	  show_table_menu
-        	  read -p "Choose number from 1 to 8 " tans
+        	  read -p "Choose number from 1 to 9 " tans
         	  case $tans in
 	                1)create_table;;
 	                2)list_tables;;
@@ -525,8 +531,8 @@ function table_menu(){
                         5)select_from_table;;
                         6)delete_from_table;;
                         7)update_table;;
-	                8)break;;
-	                9)sql_mode;;
+	                8)sql_mode;;
+	                9)break;;
 	                *)echo "Invalid! Enter number from 1 to 8";;
 
                    esac
