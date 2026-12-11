@@ -197,7 +197,7 @@ function drop_table(){
 
 function insert_into_table(){
 
-        local t cname ctype ckey metafile val ok pos line pkpos
+        local t cname ctype ckey metafile val ok pos line
         local -a values meta 
         values=() 
         pos=0
@@ -245,7 +245,7 @@ function insert_into_table(){
             
              if [ "$ok" -eq 1 ]
                then 
-                 if [ "$ckey" == "pk" ] && cut -d';' -f "$pos" "$CURRENT_DB/${t}_data" | grep -qxF-- "$val"
+                 if [ "$ckey" == "pk" ] && cut -d';' -f "$pos" "$CURRENT_DB/${t}_data" | grep -qxF -- "$val"
                  then
                     echo "key already exists"
 
@@ -256,10 +256,6 @@ function insert_into_table(){
 
               done   
 	     values+=("$val")
-             if [ "$ckey" == "pk" ]
-              then
-               pkpos="$pos"
-              fi
              done
                line=$(IFS=';';echo "${values[*]}")
                if echo "$line" >> "$CURRENT_DB/${t}_data"
@@ -484,33 +480,100 @@ function show_table_menu(){
 
 function sql_select(){
 
-	local q table regex header
+	local q table regex header col val num
 	q=$1
 	shopt -s nocasematch
-	regex='^select[[:space:]]+\*[[:space:]]+from[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)$'
+	regex='^select[[:space:]]+\*[[:space:]]+from[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)([[:space:]]+where[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*=[[:space:]]*(.+))?[[:space:]]*$'
+	
 	if [[ ! $q =~ $regex ]]
 	then
 	 echo "Syntax error"
 	 shopt -u nocasematch
 	 return
 	fi
+	shopt -u nocasematch
+	
 	table=${BASH_REMATCH[1]}
+	col=${BASH_REMATCH[3]}
+	val=${BASH_REMATCH[4]}
+	val=${val%"${val##*[![:space:]]}"}   
+	val=${val#[\'\"]}                    
+	val=${val%[\'\"]}      
+	
 	if [ ! -f "$CURRENT_DB/${table}_metadata" ]
 	 then echo "Table doesn't exist"
-	 shopt -u nocasematch
 	 return
 	fi
 	header=$(cut -d';' -f1 "$CURRENT_DB/${table}_metadata" | paste -sd';')
-	if [ -s "$CURRENT_DB/${table}_data" ]
-	 then { echo "$header"; cat "$CURRENT_DB/${table}_data"; } |column -t -s';'
-	else
-	 echo "$header"
-	 echo "No rows found"
+	if [ -z "$col" ]
+	then
+	 if [ -s "$CURRENT_DB/${table}_data" ]
+	  then { echo "$header"; cat "$CURRENT_DB/${table}_data"; } |column -t -s';'
+	 else
+	  echo "$header"
+	  echo "No rows found"
+	 fi
+		else
+	 num=$(cut -d';' -f1 "$CURRENT_DB/${table}_metadata" | grep -nxF -- "$col" | cut -d':' -f1)
+	 if [ -z "$num" ]
+	  then echo "Column doesn't exist"
+	 else
+	  { echo "$header"; awk -F';' -v pos="$num" -v val="$val" '$pos==val' "$CURRENT_DB/${table}_data"; } |column -t -s';'
+	 fi
 	fi
-	shopt -u nocasematch
-	
+
 }
 
+function sql_delete(){
+
+	local q table regex col val num tmp before after
+	q=$1
+	shopt -s nocasematch
+	regex='^delete[[:space:]]+from[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)[[:space:]]+where[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*=[[:space:]]*(.+)$'
+
+	if [[ ! $q =~ $regex ]]
+	then
+	 echo "Syntax error"
+	 shopt -u nocasematch
+	 return
+	fi
+	shopt -u nocasematch
+
+	table=${BASH_REMATCH[1]}
+	col=${BASH_REMATCH[2]}
+	val=${BASH_REMATCH[3]}
+	val=${val%"${val##*[![:space:]]}"}
+	val=${val#[\'\"]}
+	val=${val%[\'\"]}
+
+	
+	if [ ! -f "$CURRENT_DB/${table}_metadata" ]
+	then
+	 echo "Table doesn't exist"
+	 return
+	fi
+
+	num=$(cut -d';' -f1 "$CURRENT_DB/${table}_metadata" | grep -nxF -- "$col" | cut -d':' -f1)
+	if [ -z "$num" ]
+	then
+	 echo "Column doesn't exist"
+	 return
+	fi
+	
+	
+	tmp=$(mktemp)
+	before=$(wc -l < "$CURRENT_DB/${table}_data")
+	if awk -F';' -v pos="$num" -v val="$val" '$pos!=val' "$CURRENT_DB/${table}_data" > "$tmp" && mv "$tmp" "$CURRENT_DB/${table}_data"
+	then
+	 after=$(wc -l < "$CURRENT_DB/${table}_data")
+	 echo "$((before-after)) row(s) deleted"
+	else
+	 rm -f "$tmp"
+	 echo "Delete failed"
+	fi	
+}
+	
+	
 function sql_mode(){
 	local query cmd
 	echo "SQL mode. Type exit to go back"
@@ -529,8 +592,7 @@ function sql_mode(){
            cmd=${cmd,,}
            case "$cmd" in
             select)sql_select "$query";;
-            insert)echo "INSERT detected";;
-            delete) echo "DELETE detected";;
+            delete)sql_delete "$query";;
             *)echo "Syntax error";;
            esac  
           fi
@@ -554,7 +616,7 @@ function table_menu(){
                         7)update_table;;
 	                8)sql_mode;;
 	                9)break;;
-	                *)echo "Invalid! Enter number from 1 to 8";;
+	                *)echo "Invalid! Enter number from 1 to 9";;
 
                    esac
                   done
