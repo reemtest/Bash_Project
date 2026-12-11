@@ -579,7 +579,7 @@ function sql_mode(){
 	echo "SQL mode. Type exit to go back"
 	while true
 	do
-	  read -rp "sql> " query
+	  read -p "sql> " query
 	  query=${query%;}
 	  if [ -z "$query" ]
 	    then
